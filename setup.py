@@ -42,7 +42,7 @@ def find_package_data(where='.', package='', exclude=standard_exclude, exclude_d
                 out.setdefault(package, []).append(prefix+name)
     return out
 
-setup(name='docassemble.MotionToDismissPrematurelyCommenced',
+setup(name='docassemble.MAEvictionMotionToDismissForEarlyService',
       version='0.0.1',
       description='Ask a judge to dismiss your eviction case. You got the summons and complaint before the date the notice to quit said your tenancy would end.',
       long_description=open('README.md', encoding='utf-8').read(),
@@ -50,10 +50,10 @@ setup(name='docassemble.MotionToDismissPrematurelyCommenced',
       author='',
       author_email='tbindel@su.suffolk.edu',
       license='The MIT License (MIT)',
-      url='https://github.com/SuffolkLITLab/docassemble-MotionToDismissPrematurelyCommenced',
+      url='https://github.com/SuffolkLITLab/docassemble-MAEvictionMotionToDismissForEarlyService',
       packages=find_namespace_packages(),
       install_requires=[],
       zip_safe=False,
-      package_data=find_package_data(where='docassemble/MotionToDismissPrematurelyCommenced/', package='docassemble.MotionToDismissPrematurelyCommenced'),
+      package_data=find_package_data(where='docassemble/MAEvictionMotionToDismissForEarlyService/', package='docassemble.MAEvictionMotionToDismissForEarlyService'),
      )
 

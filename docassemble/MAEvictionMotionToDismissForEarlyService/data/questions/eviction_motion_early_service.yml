@@ -117,9 +117,9 @@ continue button field: review_complete
 ---
 attachment:
   name: Eviction motion to dismiss
-  filename: eviction_started_early
+  filename: eviction-motion-early-service
   variable name: filled_form
-  docx template file: eviction_started_early.docx
+  docx template file: eviction_motion_early_service.docx
 ---
 id: download
 event: form_download
