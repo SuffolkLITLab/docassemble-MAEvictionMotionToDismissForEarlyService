@@ -1,200 +1,135 @@
-comment: |
-  The metadata section controls the tab title and saved interview title. You can delete this section if you include this YAML file in another YAML file.
+---
 metadata:
-  title: |
-    Motion to Dismiss - Case Prematurely Commenced
-  short title: |
-    Prematurely Commenced
+  title: Ask to dismiss a Massachusetts eviction case because the case started too soon
+  description: Ask a judge to dismiss your eviction case. You got the summons and complaint before the
+    date the notice to quit said your tenancy would end.
+  short title: Eviction motion to dismiss
+  can_I_use_this_form: Use this if you got a notice to quit and the summons came too soon.
+  before_you_start: Find your summons and complaint. Have the court name, case number, and names of
+    all parties. Find your notice to quit, too.
+  when_you_are_finished: Check the motion and sign it. Give a copy to the landlord or their lawyer.
+    File it with the court. Keep your court dates.
+  form_titles:
+  - Tenant’s motion to dismiss
+  LIST_topics:
+  - HO-02-04-01-00
+  tags:
+  - HO-02-04-01-00
+  authors:
+  - tracybindel
+  jurisdiction: NAM-US-US+MA
+  languages:
+  - en
+  help_page_url: https://www.masslegalhelp.org/housing-apartments-shelter/eviction/stopping-eviction-trial
+  help_page_title: How to ask the court to dismiss an eviction
+  maturity: testing
+  integrated_efiling: false
+  integrated_email_filing: false
 ---
-comment: |
-  This section is used by MAVirtualCourts to control how some of the questions work.
-mandatory: True
-code: |
-  interview_metadata # make sure we initialize the object
-  if not defined("interview_metadata['prematurely_commenced']"):
-    interview_metadata.initializeObject('prematurely_commenced')
-  interview_metadata['prematurely_commenced'].update({
-    'title': 'Motion to Dismiss - Case Prematurely Commenced',
-    'short title': 'Prematurely Commenced',
-    'description': 'This form will help you create a Motion to Dismiss for a case that started prematurely. **Use this form if your landlord is taking you to court to evict you, if you did not receive the Notice To Quit or Notice to Terminate Your Tenancy or 30 or 14 day notice.** If you were served papers that start the eviction process without proper notice and process, you may qualify for a Motion to Dismiss on the basis that the case was started without following the proper eviction guidelines.',
-    'original_form': 'hi',
-    'allowed courts': [
-      'Boston Municipal Court',
-      'District Court',
-      'Housing Court',
-      'Superior Court',
-    ],
-    'categories': [
-      'Housing',
-    ],
-    'logic block variable': 'prematurely_commenced',
-    'attachment block variable': 'prematurely_commenced_attachment',
-    'typical role': 'defendant',
-  })
+reset:
+- filled_form
 ---
-include:
-  - docassemble.MAVirtualCourt:basic-questions.yml
+mandatory: true
+code: |-
+  if not eligible_for_form:
+    form_exit
+  service_date
+  if commenced_date >= termination_date or service_date > termination_date:
+    dates_exit
+  court_name
+  service_date
+  signer_name
+  review_complete
+  form_download
 ---
-features:
-  navigation: True
----
-sections:
-  - review_prematurely_commenced: Review your answers
----
-id: interview_order_prematurely_commenced
-code: |
-  # This is a placeholder to control logic flow in this interview
-  user_role = "defendant"
-  other_parties.ask_number = True 
-  other_parties.target_number = 1
-  basic_questions_intro_screen 
-  prematurely_commenced_intro
-  str(defendants)
-  users[0]
-  users[0].address.address
-  users[0].email
-  users[0].phone_number
-  users[0].other_contact_method
-  # Set the preferred/allowed courts for this interview
-  allowed_courts = interview_metadata["prematurely_commenced"]["allowed courts"]
-  nav.set_section('review_prematurely_commenced')
-  plaintiff
-  termination_date
-  courts[0]
-  dont_know_docket_number
-  #courts[0].county
-  prematurely_commenced_preview_question # Pre-canned preview screen
-  basic_questions_signature_flow
-  users[0].signature
-  prematurely_commenced = True
----
-comment: |
-  This question is used to introduce your interview. Please customize
-id: Motion to Dismiss - Case Prematurely Commenced
-continue button field: prematurely_commenced_intro
-question: |
-  Motion to Dismiss - Case Prematurely Commenced
-subquestion: |
-  This form will help you create a Motion to Dismiss for a case that started prematurely. **Use this form if your landlord is taking you to court to evict you, if you did not receive the Notice To Quit or Notice to Terminate Your Tenancy or 30 or 14 day notice.** If you were served papers that start the eviction process without proper notice and process, you may qualify for a Motion to Dismiss on the basis that the case was started without following the proper eviction guidelines.
----
-id: Docket Number
-question: |
-  What is your docket number?
+id: check eligibility
+question: Is this form right for you?
+subquestion: You are a tenant in a Massachusetts eviction case. You got a notice to quit. A notice to
+  quit tells you when your landlord says your tenancy ends.
 fields:
-  - Docket number: docket_number
-    hide if: dont_know_docket_number
-  - I do not know: dont_know_docket_number
-    datatype: yesno
-validation code: |
-  if dont_know_docket_number: docket_number = ' '
+- Do all these facts fit your case?: eligible_for_form
+  datatype: yesnoradio
 ---
-id: Placeholder preview screen
-continue button field: prematurely_commenced_preview_question
-question: |
-  Placeholder preview screen
-subquestion: |
-  Here is a preview of the form you'll sign on the next page. 
-  
-   ${prematurely_commenced_attachment['preview']}
+id: different form
+event: form_exit
+question: Look at your other options
+subquestion: This form does not fit your answers. [Read more about your options](https://www.masslegalhelp.org/housing-apartments-shelter/eviction/stopping-eviction-trial).
+buttons:
+- Exit: exit
 ---
-id: Landlord Name
-question:  |
-  Who is your landlord? 
-subquestion:  |
-  Write your landlord's name exactly the same way as it is
-  written on your court paperwork.
-  See Example Below. 
-  
-  [FILE landlord_name.jpeg_.jpg, 100%, The landlords name is at the end of the paragraph that starts with 'You are hereby summonsed to appear at a hearing before a Judge of the Court at the time and place listed below:']
-fields:   
-  - Full name of landlord: other_parties[0].name.first
----
-id: Take out your Notice to Quit and Summons and Complaint
-question: |
-  Take out your Notice to Quit and Summons and Complaint
-subquestion: |
-  Fill out the following questions with the dates from your Notice to Quit and your Summons and Complaint.
+id: case caption
+question: What is on your court papers?
+subquestion: Copy the names in the order they appear on your summons and complaint.
 fields:
-  - 'What date does your Notice to Quit claim to terminate your tenancy?': termination_date
-    datatype: date
-  - 'What date were you served the Notice to Quit?': service_date
-    datatype: date
-  - 'What date were you served the Summons and Complaint?': commenced_date
-    datatype: date
+- Court name and division: court_name
+- Case number (docket number): docket_number
+- All landlords listed as plaintiffs: landlord_names
+- All tenants listed as defendants: tenant_names
 ---
+id: notice dates
+question: What dates are on your papers?
+subquestion: Check the date you were served. It can differ from the date the case was filed.
+fields:
+- Date you got the notice to quit: service_date
+  datatype: date
+  max: ${ today() }
+- Date the notice said your tenancy would end: termination_date
+  datatype: date
+- Date you were served the summons and complaint: commenced_date
+  datatype: date
+  max: ${ today() }
 ---
-progress: 100
-mandatory: True
-id: Placeholder download screen
-question: |
-  Placeholder download screen
-subquestion: |
-  Placeholder
-  
-  ### Next steps
-  
-  1. Step 1
-  1. Step 2
-  
-  Below is a preview of your form.
-  
-  ${prematurely_commenced_attachment['final'] }
-need: prematurely_commenced
-attachment code: prematurely_commenced_attachment['final']
+id: dates outside scope
+event: dates_exit
+question: These dates need a different review
+subquestion: This motion is for a summons served before the end date on the notice. Check the dates
+  on your papers. [Read about eviction defenses](https://www.masslegalhelp.org/housing-apartments-shelter/eviction/stopping-eviction-trial).
+buttons:
+- Exit: exit
 ---
-objects:
-  - prematurely_commenced_attachment: DADict
+id: contact
+question: How can the court reach you?
+subquestion: Use contact details you can share with the other side.
+fields:
+- Your full name: signer_name
+- Mailing address, including city, state and ZIP code: mailing_address
+- Phone number: signer_phone
+  required: false
+- Email address: signer_email
+  datatype: email
+  required: false
+---
+id: check answers
+question: Check your answers
+subquestion: You can change an answer before you download your form.
+review:
+- Edit: court_name
+  button: Case · ${ docket_number } · ${ landlord_names } v. ${ tenant_names }
+- Edit: service_date
+  button: |-
+    Notice received · ${ service_date }
+
+    End date · ${ termination_date }
+
+    Summons received · ${ commenced_date }
+- Edit: signer_name
+  button: Person filing · ${ signer_name } · ${ mailing_address }
+continue button field: review_complete
 ---
 attachment:
-    variable name: prematurely_commenced_attachment[i]
-    name: Prematurely Commenced
-    filename: Prematurely_Commenced
-    docx template file: prematurely_commenced.docx
+  name: Eviction motion to dismiss
+  filename: eviction_started_early
+  variable name: filled_form
+  docx template file: eviction_started_early.docx
 ---
-id: prematurely_commenced review screen
-event: review_prematurely_commenced
-question: |
-  Placeholder Review Screen
-subquestion: |
-  Edit your answers below
-review: 
-  - Edit: termination_date
-    button: |
-      Date notice to quit purports termination of tenancy:
-      ${ termination_date.format() }
-  - Edit: service_date
-    button: |
-      Date you were served notice to quit:
-      ${ service_date.format() }
-  - Edit: plaintiffs
-    button: |
-      Plaintiff:
-      ${ plaintiffs }
-  - Edit: defendants
-    button: |
-      Defendant:
-      ${ defendants }
-  - Edit: commenced_date
-    button: |
-      Date you were served summons and complaint:
-      ${ commenced_date.format() }
-  - Edit: users[0].name.first
-    button: |
-      users[0]:
-      ${ users[0] }
-  - Edit: users[0].address.address
-    button: |
-      users[0].address.address:
-      ${ users[0].address.address }
-  - Edit: users[0].email
-    button: |
-      users[0].email:
-      ${ users[0].email }
-  - Edit: users[0].signature
-    button: |
-      users[0].signature:
-      ${ users[0].signature }
-  - Edit: users[0].phone_number
-    button: |
-      users[0].phone_number:
-      ${ users[0].phone_number }
+id: download
+event: form_download
+question: Download your motion
+subquestion: |-
+  [Download the PDF](${ filled_form.pdf.url_for() }).
+
+  Check the motion and sign it. Give a copy to the landlord or their lawyer. File it with the court. Keep your court dates. Fill in the proof of service after you send the copy. This motion does not replace your answer to the eviction case.
+
+  Check the deadline on your court papers. [See the filing and service steps in Booklet 7](https://www.masslegalhelp.org/sites/default/files/2025-04/Booklet%207%20to%20Dismiss%202025.pdf).
+
+  You can use the Back button to change an answer.
